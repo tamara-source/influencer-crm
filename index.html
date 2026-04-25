@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Influencer CRM Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F5F0;
+  --bg2: #EFECEA;
+  --bg3: #E5E2DC;
+  --surface: #FFFFFF;
+  --border: #D8D4CE;
+  --border2: #C8C4BE;
+  --text: #1A1814;
+  --text2: #6B6860;
+  --text3: #9B9890;
+  --accent: #2D5A3D;
+  --accent2: #4A8F62;
+  --amber: #B85C00;
+  --amber-bg: #FEF3E2;
+  --red: #C0392B;
+  --blue: #1A4A7A;
+  --blue-bg: #E8F0FB;
+  --purple: #4A3580;
+  --purple-bg: #EEEAFB;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,.07), 0 4px 12px rgba(0,0,0,.05);
+  --shadow-lg: 0 4px 24px rgba(0,0,0,.12);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* Layout */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.topbar-brand {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-brand span { color: var(--accent); }
+.topbar-nav { display: flex; gap: 2px; }
+.nav-btn {
+  padding: 6px 16px;
+  font-family: inherit;
+  font-size: .85rem;
+  font-weight: 500;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .15s;
+}
+.nav-btn:hover { background: var(--bg2); color: var(--text); }
+.nav-btn.active { background: var(--text); color: #fff; }
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+
+.main { padding: 2rem; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+/* Views */
+.view { display: none; }
+.view.active { display: block; }
+
+/* Metric cards */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2rem; }
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem 1.4rem;
+  box-shadow: var(--shadow);
+}
+.metric-label { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); margin-bottom: 6px; }
+.metric-value { font-size: 1.9rem; font-weight: 300; letter-spacing: -.03em; color: var(--text); line-height: 1; }
+.metric-sub { font-size: .75rem; color: var(--text3); margin-top: 5px; }
+
+/* Charts grid */
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 2rem; }
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem;
+  box-shadow: var(--shadow);
+}
+.chart-title { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 1rem; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.bar-label { width: 110px; font-size: .78rem; color: var(--text2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.bar-track { flex: 1; height: 12px; background: var(--bg2); border-radius: 20px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 20px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+.bar-count { width: 24px; font-size: .78rem; font-weight: 500; color: var(--text); font-family: 'DM Mono', monospace; }
+
+/* Product bars 2-col */
+.prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+
+/* Funnel */
+.funnel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.funnel-col { }
+.funnel-header {
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.funnel-stage-name { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+.funnel-count { font-size: 1.4rem; font-weight: 300; }
+.funnel-cards { min-height: 200px; }
+
+/* Cards */
+.inf-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s, transform .1s;
+  box-shadow: var(--shadow);
+}
+.inf-card:hover { border-color: var(--border2); box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+.card-name { font-size: .88rem; font-weight: 600; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-handle { font-size: .75rem; color: var(--text3); font-family: 'DM Mono', monospace; margin-bottom: 8px; }
+.card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+.card-foot { font-size: .72rem; color: var(--text3); }
+.add-card-btn {
+  width: 100%; padding: 9px; font-size: .78rem; font-family: inherit;
+  border: 1.5px dashed var(--border2); border-radius: var(--radius);
+  background: none; color: var(--text3); cursor: pointer; margin-top: 4px;
+  transition: all .15s;
+}
+.add-card-btn:hover { background: var(--bg2); color: var(--text); border-color: var(--text3); }
+
+/* Tags / badges */
+.tag {
+  display: inline-block;
+  font-size: .68rem; font-weight: 600; padding: 2px 7px;
+  border-radius: 4px; text-transform: uppercase; letter-spacing: .04em;
+  white-space: nowrap;
+}
+.tag-gifted { background: #E8F5EC; color: #1A6B30; }
+.tag-paid { background: var(--amber-bg); color: var(--amber); }
+.tag-notsure { background: var(--bg3); color: var(--text2); }
+.tag-nano { background: #E8F5EC; color: #1A6B30; }
+.tag-micro { background: var(--blue-bg); color: var(--blue); }
+.tag-mid { background: var(--amber-bg); color: var(--amber); }
+.tag-ugc { background: var(--purple-bg); color: var(--purple); }
+.tag-photo { background: var(--bg3); color: var(--text2); }
+.tag-ig { background: #FCE4EC; color: #880E4F; }
+.tag-yt { background: #FFEBEE; color: #B71C1C; }
+.tag-tt { background: #EDE7F6; color: #4527A0; }
+.tag-country { background: var(--bg2); color: var(--text2); }
+.prod-badge { background: var(--amber-bg); color: var(--amber); font-size: .68rem; font-weight: 600; padding: 2px 7px; border-radius: 4px; display: inline-block; margin: 2px; }
+
+/* Table */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+thead { background: var(--bg2); }
+th { text-align: left; padding: 10px 14px; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 9px 14px; border-bottom: 1px solid var(--bg2); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg); }
+td.clickable { cursor: pointer; font-weight: 600; }
+td.mono { font-family: 'DM Mono', monospace; font-size: .75rem; color: var(--text2); }
+
+/* Filters bar */
+.filters-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 1.2rem; }
+.filter-count { font-size: .78rem; color: var(--text3); margin-left: auto; font-family: 'DM Mono', monospace; }
+.search-input, .filter-select {
+  font-family: inherit; font-size: .82rem;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s;
+}
+.search-input:focus, .filter-select:focus { border-color: var(--text); }
+.search-input { width: 200px; }
+
+/* Buttons */
+.btn {
+  font-family: inherit; font-size: .82rem; font-weight: 500;
+  padding: 7px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; transition: all .15s;
+}
+.btn:hover { background: var(--bg2); }
+.btn-primary { background: var(--text); color: #fff; border-color: var(--text); }
+.btn-primary:hover { background: #333; }
+.btn-danger { color: var(--red); border-color: #f0c0bc; }
+.btn-danger:hover { background: #FEF0EF; }
+.btn-sm { padding: 4px 12px; font-size: .75rem; }
+
+/* Modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(20,18,16,.45); z-index: 200;
+  align-items: flex-start; justify-content: center;
+  padding: 40px 16px; overflow-y: auto;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem;
+  width: 100%; max-width: 560px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+.modal-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.4rem; letter-spacing: -.02em; }
+.modal-close {
+  position: absolute; top: 1.2rem; right: 1.2rem;
+  background: none; border: none; font-size: 1.2rem; cursor: pointer;
+  color: var(--text3); width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; transition: background .15s;
+}
+.modal-close:hover { background: var(--bg2); color: var(--text); }
+
+/* Form fields */
+.field { margin-bottom: 14px; }
+.field-label { display: block; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 5px; }
+.field-input, .field-select, .field-textarea {
+  width: 100%; font-family: inherit; font-size: .85rem;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s, background .15s;
+}
+.field-input:focus, .field-select:focus, .field-textarea:focus { border-color: var(--text); background: var(--surface); }
+.field-textarea { height: 70px; resize: vertical; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+/* Product multi-select */
+.prod-dd { position: relative; }
+.prod-trigger {
+  width: 100%; min-height: 38px; padding: 6px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text);
+  cursor: pointer; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  text-align: left; font-family: inherit; font-size: .85rem;
+  transition: border-color .15s, background .15s;
+}
+.prod-trigger:hover, .prod-trigger:focus { border-color: var(--text); background: var(--surface); outline: none; }
+.prod-trigger .arrow { margin-left: auto; font-size: .65rem; color: var(--text3); flex-shrink: 0; }
+.prod-placeholder { color: var(--text3); font-size: .82rem; }
+.prod-panel {
+  display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); z-index: 300;
+  max-height: 240px; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+.prod-panel.open { display: block; }
+.prod-search { width: 100%; padding: 8px 12px; font-size: .82rem; font-family: inherit; border: none; border-bottom: 1px solid var(--border); background: var(--bg2); color: var(--text); outline: none; }
+.prod-opt { display: flex; align-items: center; gap: 9px; padding: 7px 12px; font-size: .82rem; cursor: pointer; color: var(--text); }
+.prod-opt:hover { background: var(--bg); }
+.prod-opt input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+
+/* Detail modal */
+.detail-modal { max-width: 620px; }
+.detail-header { margin-bottom: 1rem; }
+.detail-name { font-size: 1.3rem; font-weight: 600; letter-spacing: -.02em; }
+.detail-handle { font-size: .82rem; font-family: 'DM Mono', monospace; color: var(--text3); margin-top: 2px; }
+.detail-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+.detail-actions { display: flex; gap: 8px; margin: 1rem 0; flex-wrap: wrap; }
+.stage-select { font-family: inherit; font-size: .82rem; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg2); color: var(--text); cursor: pointer; }
+.detail-section { border-top: 1px solid var(--bg2); margin-top: 1rem; padding-top: 1rem; }
+.detail-section-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); margin-bottom: 10px; }
+.detail-row { display: flex; gap: 12px; font-size: .84rem; padding: 4px 0; }
+.detail-key { color: var(--text3); flex-shrink: 0; width: 120px; }
+.detail-val { color: var(--text); word-break: break-word; }
+.detail-val a { color: var(--blue); text-decoration: none; }
+.detail-val a:hover { text-decoration: underline; }
+.note-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.note-input { flex: 1; font-family: inherit; font-size: .82rem; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); outline: none; }
+.note-input:focus { border-color: var(--text); background: var(--surface); }
+.note-item { font-size: .78rem; padding: 5px 0; border-bottom: 1px solid var(--bg2); color: var(--text2); line-height: 1.5; }
+.note-date { font-family: 'DM Mono', monospace; font-size: .7rem; color: var(--text3); }
+.post-link { display: block; font-size: .78rem; color: var(--blue); padding: 3px 0; line-height: 1.6; word-break: break-all; text-decoration: none; }
+.post-link:hover { text-decoration: underline; }
+.no-data { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: .85rem; }
+
+/* Recent list */
+.recent-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--bg2);
+  cursor: pointer; font-size: .84rem;
+}
+.recent-item:hover { opacity: .7; }
+.recent-name { font-weight: 600; }
+.recent-handle { color: var(--text3); font-family: 'DM Mono', monospace; font-size: .75rem; margin-left: 8px; }
+.recent-right { display: flex; gap: 8px; align-items: center; }
+.recent-ago { font-size: .72rem; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* Section header row */
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.section-title { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); }
+
+@media (max-width: 900px) {
+  .main { padding: 1rem; }
+  .metrics { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .funnel-grid { grid-template-columns: 1fr; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .topbar { padding: 0 1rem; }
+  .topbar-nav .nav-btn { padding: 6px 10px; font-size: .78rem; }
+}
+@media (max-width: 600px) {
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .search-input { width: 140px; }
+  table { font-size: .75rem; }
+  th, td { padding: 7px 10px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-brand">Influencer <span>CRM</span></div>
+  <nav class="topbar-nav">
+    <button class="nav-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="switchTab('funnel')">Funnel</button>
+    <button class="nav-btn" onclick="switchTab('all')">All Influencers</button>
+  </nav>
+  <div class="topbar-right">
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add Influencer</button>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="view active">
+  <div class="metrics" id="metrics"></div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-title">Payment Status</div>
+      <div id="chart-payment"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Influencer Type</div>
+      <div id="chart-type"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Country</div>
+      <div id="chart-country"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Recent Activity</div>
+      <div id="chart-recent"></div>
+    </div>
+  </div>
+  <div class="chart-card" style="margin-bottom:2rem">
+    <div class="chart-title">Products Featured — by influencer count</div>
+    <div class="prod-grid" id="chart-products"></div>
+  </div>
+</div>
+
+<!-- FUNNEL -->
+<div id="view-funnel" class="view">
+  <div class="funnel-grid" id="funnel-board"></div>
+</div>
+
+<!-- ALL INFLUENCERS -->
+<div id="view-all" class="view">
+  <div class="filters-bar">
+    <input class="search-input" id="search" placeholder="Search name or handle…" oninput="renderAll()">
+    <select class="filter-select" id="f-pay" onchange="renderAll()">
+      <option value="">All payment</option>
+      <option>So far gifted</option><option>Paid</option><option>Not sure</option>
+    </select>
+    <select class="filter-select" id="f-type" onchange="renderAll()">
+      <option value="">All types</option>
+      <option>Nano</option><option>Micro</option><option>Mid-tier</option><option>UGC (for us)</option><option>Photographer</option>
+    </select>
+    <select class="filter-select" id="f-country" onchange="renderAll()">
+      <option value="">All countries</option>
+      <option>US</option><option>CAN</option><option>UK</option><option>GER</option>
+      <option>ITA</option><option>SPA</option><option>AUS</option><option>IRE</option><option>NZ</option>
+    </select>
+    <select class="filter-select" id="f-prod" onchange="renderAll()">
+      <option value="">All products</option>
+      <option>MA Buzz</option><option>MA Cinnamoroll</option><option>MA HK</option><option>MA Jessie</option><option>MA Kuromi</option>
+      <option>MA Mickey</option><option>MA Minnie</option><option>MC Bear</option><option>MC Fox</option>
+      <option>MK Sloth</option><option>MK SpiderMan</option><option>MP Cinnamoroll</option><option>MP HK</option>
+      <option>MP Panda</option><option>MP2 Blue</option><option>MP2 Mint</option><option>MP2 SpiderMan</option><option>MP2 Winnie</option>
+    </select>
+    <span class="filter-count" id="filter-count"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th><th>Handle</th><th>Type</th><th>Country</th>
+          <th>Followers</th><th>Products</th><th>Payment</th><th>Email</th>
+        </tr>
+      </thead>
+      <tbody id="all-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-overlay" id="modal-add">
+<div class="modal">
+  <button class="modal-close" onclick="closeModal('modal-add')">✕</button>
+  <div class="modal-title" id="modal-add-title">Add Influencer</div>
+  <div class="grid-2">
+    <div class="field"><label class="field-label">Name *</label><input class="field-input" id="fn-name" placeholder="Full name"></div>
+    <div class="field"><label class="field-label">Handle *</label><input class="field-input" id="fn-handle" placeholder="@handle"></div>
+  </div>
+  <div class="grid-3">
+    <div class="field"><label class="field-label">Platform</label>
+      <select class="field-select" id="fn-platform"><option>Instagram</option><option>YouTube</option><option>TikTok</option></select>
+    </div>
+    <div class="field"><label class="field-label">Type</label>
+      <select class="field-select" id="fn-type">
+        <option>Nano</option><option>Micro</option><option>Mid-tier</option><option>UGC (for us)</option><option>Photographer</option>
+      </select>
+    </div>
+    <div class="field"><label class="field-label">Country</label>
+      <select class="field-select" id="fn-country">
+        <option>US</option><option>CAN</option><option>UK</option><option>GER</option><option>ITA</option><option>SPA</option><option>AUS</option><option>IRE</option><option>NZ</option><option>Other</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="field"><label class="field-label">Followers</label><input class="field-input" id="fn-followers" placeholder="e.g. 11.6K"></div>
+    <div class="field"><label class="field-label">Email</label><input class="field-input" id="fn-email" placeholder="email@example.com" type="email"></div>
+  </div>
+  <div class="field">
+    <label class="field-label">Products</label>
+    <div class="prod-dd" id="dd-form">
+      <button type="button" class="prod-trigger" id="dd-trigger" onclick="toggleDD()">
+        <div id="dd-selected-display"><span class="prod-placeholder">Select products…</span></div>
+        <span class="arrow">▼</span>
+      </button>
+      <div class="prod-panel" id="dd-panel">
+        <input class="prod-search" placeholder="Search products…" oninput="filterDDProds(this)">
+        <div id="dd-options"></div>
+      </div>
+    </div>
+  </div>
+  <div class="field"><label class="field-label">Profile Link</label><input class="field-input" id="fn-profilelink" placeholder="https://www.instagram.com/…"></div>
+  <div class="field"><label class="field-label">Post Link(s)</label><textarea class="field-textarea" id="fn-postlinks" placeholder="One URL per line&#10;https://www.instagram.com/p/…"></textarea></div>
+  <div class="grid-2">
+    <div class="field"><label class="field-label">Payment</label>
+      <select class="field-select" id="fn-payment"><option>So far gifted</option><option>Paid</option><option>Not sure</option></select>
+    </div>
+    <div class="field"><label class="field-label">Source</label><input class="field-input" id="fn-source" placeholder="Where you found them"></div>
+  </div>
+  <div class="field"><label class="field-label">Content Style</label><input class="field-input" id="fn-style" placeholder="e.g. Lifestyle, Educational…"></div>
+  <div class="field"><label class="field-label">Notes</label><textarea class="field-textarea" id="fn-notes" placeholder="Kids ages, context, anything useful…"></textarea></div>
+  <div class="form-actions">
+    <button class="btn" onclick="closeModal('modal-add')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveInfluencer()">Save Influencer</button>
+  </div>
+</div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modal-detail">
+<div class="modal detail-modal" id="modal-detail-content"></div>
+</div>
+
+<script>
+const ALL_PRODUCTS = ['MA Buzz','MA Cinnamoroll','MA HK','MA Jessie','MA Kuromi','MA Mickey','MA Minnie','MC Bear','MC Fox','MK Sloth','MK SpiderMan','MP Cinnamoroll','MP HK','MP Panda','MP2 Blue','MP2 Mint','MP2 SpiderMan','MP2 Winnie'];
+const PAYMENT_STAGES = ['So far gifted','Paid','Not sure'];
+const TYPE_TAG = {Nano:'tag-nano',Micro:'tag-micro','Mid-tier':'tag-mid','UGC (for us)':'tag-ugc',Photographer:'tag-photo'};
+const PLAT_TAG = {Instagram:'tag-ig',YouTube:'tag-yt',TikTok:'tag-tt'};
+const PAY_TAG = {'So far gifted':'tag-gifted',Paid:'tag-paid','Not sure':'tag-notsure'};
+const FUNNEL_STYLE = {
+  'So far gifted':{bg:'#E8F5EC',color:'#1A6B30'},
+  'Paid':{bg:'#FEF3E2',color:'#B85C00'},
+  'Not sure':{bg:'#EFECEA',color:'#6B6860'}
+};
+const BAR_COLORS = {
+  'So far gifted':'#2D5A3D','Paid':'#B85C00','Not sure':'#9B9890',
+  Nano:'#2D5A3D',Micro:'#1A4A7A','Mid-tier':'#B85C00','UGC (for us)':'#4A3580',Photographer:'#6B6860',
+  US:'#1A4A7A',CAN:'#2D5A3D',UK:'#4A3580',GER:'#B85C00',ITA:'#8B2020',SPA:'#C0392B',AUS:'#0F6E56',IRE:'#3A4A8F',NZ:'#3B6D11'
+};
+
+let influencers = [], nextId = 1, editId = null, selectedProds = [];
+
+const RAW_DATA = [
+  {name:"Olga Bauman",handle:"@21mamamia",platform:"Instagram",type:"Micro",country:"US",followers:"11.6K",email:"skrinush7@gmail.com",products:["MK Sloth"],profileLink:"https://www.instagram.com/21mamamia",postLinks:"https://www.instagram.com/p/DVJKNQxDh-k/",payment:"So far gifted",notes:"Girl around 7"},
+  {name:"Laeticia Alves",handle:"@laeticiasophiea_ugc",platform:"Instagram",type:"Micro",country:"SPA",followers:"11.3K",email:"laeticia.sophie@hotmail.com",products:["MA Mickey"],profileLink:"https://www.instagram.com/laeticiasophiea_ugc",postLinks:"https://www.instagram.com/p/DU3zkpeDmR6/",payment:"So far gifted",notes:"Boy around 5"},
+  {name:"Meredith Brown",handle:"@mommy.well.minded",platform:"Instagram",type:"Nano",country:"US",followers:"4,564",email:"meredith.svetec@gmail.com",products:["MA Minnie","MK SpiderMan"],profileLink:"https://www.instagram.com/mommy.well.minded/",postLinks:"https://www.instagram.com/p/DUsv95SDjqI/",payment:"So far gifted",notes:"2 kids around 3 and 6, Pregnant"},
+  {name:"Irene Sterpi",handle:"@viaggiaconbubu",platform:"Instagram",type:"Nano",country:"ITA",followers:"1,810",email:"viaggiaconbubu@gmail.com",products:["MK Sloth"],profileLink:"https://www.instagram.com/viaggiaconbubu",postLinks:"https://www.instagram.com/p/DUm1RBtDCOi/",payment:"So far gifted",notes:"2 kids ~6 and 8"},
+  {name:"Pak Sheung Man",handle:"@wildrose_rockies",platform:"Instagram",type:"Nano",country:"CAN",followers:"2,556",email:"shermanpak@gmail.com",products:["MA Buzz","MA Jessie","MK SpiderMan","MP2 Mint"],profileLink:"https://www.instagram.com/wildrose_rockies/reels/",postLinks:"https://www.instagram.com/reel/DXKn8NTkmdk/\nhttps://www.instagram.com/reel/DW1NLOKB1EI/\nhttps://www.instagram.com/reel/DWmtDM5Eps2/\nhttps://www.instagram.com/reel/DVzpy0ClBAp/",payment:"So far gifted",notes:"3 kids ~4-8"},
+  {name:"Kanjana Venzmer",handle:"@geliebtundgeborgen",platform:"Instagram",type:"Photographer",country:"GER",followers:"150",email:"k.venzmer@gmail.com",products:["MA Minnie","MC Fox"],profileLink:"https://www.instagram.com/geliebtundgeborgen",postLinks:"https://www.instagram.com/p/DVF_tvljFeS/",payment:"So far gifted",notes:"2 girls 3 & 4"},
+  {name:"Jessica Runas",handle:"@jessrunas",platform:"Instagram",type:"Nano",country:"US",followers:"6,429",email:"jessrunascollabs@gmail.com",products:["MP2 Winnie"],profileLink:"https://www.instagram.com/jessrunas",postLinks:"https://www.instagram.com/p/DXFQJyQF1F4/",payment:"So far gifted",notes:"3 kids: 9, 6 & 3"},
+  {name:"Brooke Branham",handle:"@dreambiginasmallworld",platform:"Instagram",type:"UGC (for us)",country:"US",followers:"12.4K",email:"dreambiginasmallworld@gmail.com",products:["MP2 Winnie","MA Minnie"],profileLink:"https://www.instagram.com/dreambiginasmallworld",postLinks:"https://drive.google.com/file/d/1JVUZMTAVgGbpiXq3wVZo1TmzOhdh7i5F/view",payment:"So far gifted",notes:"Boy around 3"},
+  {name:"Melanie Rodriguez",handle:"@earsbymellie",platform:"Instagram",type:"Micro",country:"US",followers:"16K",email:"earsbymellie@gmail.com",products:["MP2 Winnie"],profileLink:"https://www.instagram.com/earsbymellie/",postLinks:"https://www.instagram.com/p/DXKm162Ehgj/\nhttps://www.instagram.com/p/DRiI7JFkioI/",payment:"So far gifted",notes:"Girl around 6"},
+  {name:"Mei",handle:"@elora.tiang",platform:"Instagram",type:"Nano",country:"AUS",followers:"1,878",email:"ongshimei@gmail.com",products:["MA Minnie"],profileLink:"https://www.instagram.com/elora.tiang",postLinks:"https://www.instagram.com/p/DRMm_V9Dxh5/",payment:"So far gifted",notes:"Girl around 3"},
+  {name:"Amanda Taylor",handle:"@mamaoftaylors",platform:"Instagram",type:"Nano",country:"CAN",followers:"1,074",email:"amandajnormataylor@gmail.com",products:["MP2 SpiderMan"],profileLink:"https://www.instagram.com/mamaoftaylors/",postLinks:"https://www.instagram.com/p/DXPeO55Dv4z/\nhttps://www.instagram.com/p/DW2o6U_DPgv/\nhttps://www.instagram.com/p/DWtqu2FDpx5/\nhttps://www.instagram.com/p/DWlAw_nDlTi/",payment:"So far gifted",notes:"Boy around 7"},
+  {name:"Andy Mac",handle:"@andy_mcdonnell",platform:"Instagram",type:"Nano",country:"US",followers:"5,708",email:"mcdonnell.p.andrew@gmail.com",products:["MA Mickey","MP Panda"],profileLink:"https://www.instagram.com/andy_mcdonnell/",postLinks:"https://www.instagram.com/p/DTO8apbkqOK/\nhttps://www.instagram.com/p/DNYbIyLx5VM/",payment:"So far gifted",notes:"Boy around 4 and baby"},
+  {name:"Kim Gray",handle:"@kimgraylifestyle",platform:"Instagram",type:"Micro",country:"GER",followers:"10.1K",email:"kimgraylifestyle@gmail.com",products:["MP2 Blue"],profileLink:"https://www.instagram.com/kimgraylifestyle/",postLinks:"https://www.instagram.com/p/DRW1DL5DEuD/",payment:"So far gifted",notes:"Triplets around 8"},
+  {name:"Bianca Morriello",handle:"@littlesparkjourney",platform:"Instagram",type:"Micro",country:"US",followers:"21.1K",email:"littlesparkjourney@gmail.com",products:["MP2 Winnie"],profileLink:"https://www.instagram.com/littlesparkjourney",postLinks:"https://www.instagram.com/p/DXT1iKkxll7/",payment:"So far gifted",notes:"Girl around 4"},
+  {name:"Violetta Brodov",handle:"@thebrodovs",platform:"Instagram",type:"Nano",country:"US",followers:"2,681",email:"violetik06@gmail.com",products:["MP2 Winnie"],profileLink:"https://www.instagram.com/thebrodovs",postLinks:"https://www.instagram.com/p/DWksN79DOJL/\nhttps://www.instagram.com/p/DWj-Y5pAKvI/",payment:"So far gifted",notes:"4 kids (various ages)"},
+  {name:"Swapna Salunke",handle:"@kidsworld_pro",platform:"Instagram",type:"Nano",country:"US",followers:"5,934",email:"kidskitchen20@gmail.com",products:["MP2 Winnie"],profileLink:"https://www.instagram.com/kidsworld_pro",postLinks:"https://www.instagram.com/p/DWeMWB0hdDo/",payment:"So far gifted",notes:"2 kids around 7 and 4"},
+  {name:"Elif Urhan",handle:"@thehomelyf",platform:"Instagram",type:"Micro",country:"US",followers:"88.3K",email:"elifurhan2858@gmail.com",products:["MP2 Winnie"],profileLink:"https://www.instagram.com/thehomelyf",postLinks:"https://www.instagram.com/p/DXJ-vA1EX5V/",payment:"So far gifted",notes:"2 kids around 8 and 6"},
+  {name:"Kimberly",handle:"@loveathomewithkim",platform:"Instagram",type:"Nano",country:"US",followers:"940",email:"itskimberlyugc@gmail.com",products:["MA Minnie"],profileLink:"https://www.instagram.com/loveathomewithkim/",postLinks:"https://www.instagram.com/p/DRhnFNRkQRp/",payment:"So far gifted",notes:"2 girls around 3 and 6"},
+  {name:"Samantha Field",handle:"@samanthalfield",platform:"Instagram",type:"Nano",country:"CAN",followers:"3,239",email:"samanthalarcand@gmail.com",products:["MA Minnie","MA Mickey"],profileLink:"https://www.instagram.com/samanthalfield/reels/",postLinks:"https://www.instagram.com/reel/DRMr5l_ji19/",payment:"So far gifted",notes:"2 kids around 3 and 5"},
+  {name:"Corey",handle:"@coreylulu_photography",platform:"Instagram",type:"Photographer",country:"CAN",followers:"3,841",email:"coreylulu83@gmail.com",products:["MP2 Winnie","MP2 SpiderMan","MK SpiderMan","MA Mickey","MA Buzz","MA Jessie","MP HK","MP Panda","MP Cinnamoroll"],profileLink:"https://www.instagram.com/coreylulu_photography/",postLinks:"",payment:"So far gifted",notes:"2 boys around 6 and 9"},
+  {name:"Don",handle:"@donjpanicko",platform:"Instagram",type:"Photographer",country:"US",followers:"614",email:"donpanicko@gmail.com",products:["MC Fox","MK SpiderMan","MP2 Winnie","MP2 Mint"],profileLink:"https://www.instagram.com/donjpanicko/",postLinks:"",payment:"So far gifted",notes:"1 boy around 5"},
+  {name:"Jessica Tamburrino",handle:"@jessikabelviso",platform:"Instagram",type:"Micro",country:"ITA",followers:"23.7K",email:"jessicatamburrino@gmail.com",products:["MP2 Mint"],profileLink:"https://www.instagram.com/jessikabelviso",postLinks:"https://www.instagram.com/p/DXATCx7jpo3/\nhttps://www.instagram.com/p/DW59fZlCPyu/",payment:"So far gifted",notes:"Girl around 4 and baby"},
+  {name:"Diana Kim",handle:"@fromdiiana",platform:"Instagram",type:"Nano",country:"CAN",followers:"1,338",email:"fromdiiana@gmail.com",products:["MA Minnie","MA Mickey"],profileLink:"https://www.instagram.com/fromdiiana/",postLinks:"https://www.instagram.com/p/DRSfkKUEjUg/",payment:"So far gifted",notes:"2 kids around 5 and 3"},
+  {name:"Sabrina Hins",handle:"@sabrinahins",platform:"Instagram",type:"Nano",country:"CAN",followers:"2,535",email:"sabrina.hins@hotmail.fr",products:["MP Panda"],profileLink:"https://www.instagram.com/sabrinahins",postLinks:"https://www.instagram.com/p/DKAVGBhvY9s/",payment:"Not sure",notes:"2 kids around 2 and 6"},
+  {name:"Carrie Radford",handle:"@carrie_radford",platform:"Instagram",type:"Nano",country:"US",followers:"2,254",email:"carrieellenradford@gmail.com",products:["MP Cinnamoroll"],profileLink:"https://www.instagram.com/carrie_radford/",postLinks:"https://drive.google.com/file/d/1LJRV3dw8mJq5pGptcM2golu1kI-tJzHC/view",payment:"Not sure",notes:"2 kids around 2 and 6"},
+  {name:"Audrey-Maude Pitre",handle:"@audreymaudepitre",platform:"Instagram",type:"Nano",country:"CAN",followers:"4,113",email:"audreymaude@groupe-lamarre.com",products:["MP Cinnamoroll"],profileLink:"https://www.instagram.com/audreymaudepitre/",postLinks:"https://drive.google.com/file/d/1_yeP4_ODhmfbbFrjmfnhM07EnrXQ1zwr/view",payment:"Not sure",notes:"2 kids around 2 and 6"},
+  {name:"Elizabeth Johnson",handle:"@elizabeth_mitchell_johnson",platform:"Instagram",type:"Mid-tier",country:"US",followers:"236K",email:"elizabeth.mitchell.johnson@gmail.com",products:["MP2 Blue","MK Sloth"],profileLink:"https://www.instagram.com/elizabeth_mitchell_johnson/",postLinks:"https://www.instagram.com/p/DRderhqjCbw/\nhttps://www.instagram.com/p/CoEBQ14u7ZX/",payment:"Paid",notes:"4 kids — baby, 2 girls ~4, boy ~8. ~$900"},
+  {name:"Elizabeth Bichotte",handle:"@elizabethandthem",platform:"Instagram",type:"Micro",country:"CAN",followers:"10.3K",email:"Elizabethbichotte@hotmail.com",products:["MC Bear","MP Panda"],profileLink:"https://www.instagram.com/elizabethandthem/",postLinks:"https://www.instagram.com/p/DKHbLDWOOXJ/",payment:"Not sure",notes:"2 kids 5 and 3"},
+  {name:"Janna Tyrrell",handle:"@magicalmousemom",platform:"Instagram",type:"Nano",country:"US",followers:"5,460",email:"magicalmousemom@gmail.com",products:["MA Minnie"],profileLink:"https://www.instagram.com/magicalmousemom",postLinks:"https://www.instagram.com/p/DQ-CpwwgcWn/",payment:"So far gifted",notes:"2 girls around 8 and 10"},
+  {name:"Yin",handle:"@the.okubos",platform:"Instagram",type:"Nano",country:"IRE",followers:"7,301",email:"ajcokubo@gmail.com",products:["MP2 Mint"],profileLink:"https://www.instagram.com/the.okubos",postLinks:"https://www.instagram.com/p/DR8HTMVDTC6/",payment:"Not sure",notes:"2 girls ~5 and baby"},
+  {name:"Eva De Dios",handle:"@erynnsophia",platform:"Instagram",type:"Micro",country:"CAN",followers:"19K",email:"dedioseva2024@gmail.com",products:["MP2 Blue"],profileLink:"https://www.instagram.com/erynnsophia",postLinks:"https://www.instagram.com/p/DRXghGVkRhB/",payment:"Not sure",notes:"2 girls ~10 and 12"},
+  {name:"Casey Griffis",handle:"@kcnicole_rn",platform:"Instagram",type:"Micro",country:"US",followers:"71.3K",email:"caseygriffis@icloud.com",products:["MC Bear"],profileLink:"https://www.instagram.com/kcnicole_rn/",postLinks:"https://www.instagram.com/p/C9Lrc-AsAIK/",payment:"Not sure",notes:"2 kids around 7"},
+  {name:"Marcela",handle:"@disneysweetstuff",platform:"Instagram",type:"Mid-tier",country:"CAN",followers:"162K",email:"Disneysweetstuff@gmail.com",products:["MP Panda"],profileLink:"https://www.instagram.com/disneysweetstuff/",postLinks:"https://www.instagram.com/p/Cy_F_2eLZEI/",payment:"Not sure",notes:"Not sure"},
+  {name:"Cassie Markham",handle:"@cassiemarkham_",platform:"Instagram",type:"Nano",country:"CAN",followers:"4,636",email:"cassie@peakplanningcreative.com",products:["MC Bear"],profileLink:"https://www.instagram.com/cassiemarkham_/",postLinks:"https://www.instagram.com/p/DObdBITkfbi/",payment:"Not sure",notes:"2 kids 5 and 3"},
+  {name:"Sara Widman",handle:"@sara_maria_7",platform:"Instagram",type:"Nano",country:"US",followers:"4,441",email:"",products:["MP Panda"],profileLink:"https://www.instagram.com/sara_maria_7/",postLinks:"https://www.instagram.com/p/DIOhqn4uuwh/",payment:"Not sure",notes:"5 kids"},
+  {name:"AJ",handle:"@twotolove_bairantwins",platform:"Instagram",type:"Micro",country:"US",followers:"94.1K",email:"twotolovecrafts@gmail.com",products:["MP Panda"],profileLink:"https://www.instagram.com/twotolove_bairantwins/",postLinks:"https://www.instagram.com/p/C0jbfDbs4Bt/",payment:"Not sure",notes:"2 boys ~10"},
+  {name:"Kaity",handle:"@maxslittlelibrary",platform:"Instagram",type:"Micro",country:"US",followers:"8,376",email:"kaityvandenberg@gmail.com",products:["MP Panda"],profileLink:"https://www.instagram.com/maxslittlelibrary/",postLinks:"https://www.instagram.com/p/Cq3Y_tqOPH0/",payment:"Not sure",notes:"Boy around 7"},
+  {name:"Kwantum",handle:"@kwantumkittyig",platform:"Instagram",type:"Micro",country:"CAN",followers:"31.8K",email:"kwantumkitty@gmail.com",products:["MA HK"],profileLink:"https://www.instagram.com/kwantumkittyig/",postLinks:"https://www.instagram.com/p/DC3YNVSx7Jm/",payment:"Not sure",notes:"Not sure"},
+  {name:"Rebecca",handle:"@our_canadian_cabin",platform:"Instagram",type:"Photographer",country:"CAN",followers:"17.7K",email:"ourcanadiancabin.qc@gmail.com",products:["MP2 Winnie","MA HK","MA Cinnamoroll","MA Kuromi","MP2 Mint","MP2 Blue"],profileLink:"https://www.instagram.com/our_canadian_cabin/",postLinks:"https://www.instagram.com/p/DWmDwvJDd24/",payment:"Not sure",notes:"4 kids baby to around 10"},
+  {name:"Johnna Holland",handle:"@holistic.wealth.mama",platform:"Instagram",type:"Micro",country:"US",followers:"17.6K",email:"johnnaholland@gmail.com",products:["MC Fox"],profileLink:"https://www.instagram.com/holistic.wealth.mama/",postLinks:"https://www.instagram.com/p/DXc2if6jv7b/",payment:"Paid",notes:"Boy around 7. $100 USD"},
+  {name:"Giovanna Pennacchio",handle:"@4_inviaggio",platform:"Instagram",type:"Nano",country:"ITA",followers:"2,288",email:"tonia.criscuolo89@gmail.com",products:["MK Sloth","MC Bear"],profileLink:"https://www.instagram.com/4_inviaggio/",postLinks:"https://www.instagram.com/p/DV1Ie0UCMSo/",payment:"Not sure",notes:"2 boys 5 and 7"},
+  {name:"Bianca Sutherland",handle:"@hands_on_family",platform:"Instagram",type:"Mid-tier",country:"US",followers:"124K",email:"thehandsonfamily@gmail.com",products:["MK Sloth"],profileLink:"https://www.instagram.com/hands_on_family/",postLinks:"https://www.instagram.com/p/DUIFSZYjBnd/",payment:"Not sure",notes:"2 kids 5 and 7"},
+  {name:"Selina and Baobao",handle:"@bilingual.baobao",platform:"Instagram",type:"Micro",country:"UK",followers:"26.9K",email:"bilingualbaobao@gmail.com",products:["MK SpiderMan"],profileLink:"https://www.instagram.com/bilingual.baobao/",postLinks:"https://www.instagram.com/p/DTrxPnRCJoV/",payment:"Not sure",notes:"Boy around 7"},
+  {name:"Mikayla Edmundson",handle:"@mikaedmundson",platform:"Instagram",type:"Nano",country:"NZ",followers:"9,852",email:"mikaylaedmundson17@gmail.com",products:["MP2 Blue"],profileLink:"https://www.instagram.com/mikaedmundson/",postLinks:"https://www.instagram.com/p/DSQizgyk4Xr/",payment:"So far gifted",notes:"2 kids 8 and 10"},
+  {name:"Nicole + Lisa",handle:"@two.soul.sistas",platform:"Instagram",type:"Nano",country:"US",followers:"9,512",email:"two.soul.sistas2@gmail.com",products:["MP2 Blue"],profileLink:"https://www.instagram.com/two.soul.sistas/",postLinks:"https://www.instagram.com/p/DMY06J2RQlf/",payment:"Not sure",notes:"Multiple combined"}
+];
+
+function parseF(s){if(!s)return 0;s=String(s).replace(/followers/gi,'').trim();const m=s.match(/([\d.]+)\s*([KkMm]?)/);if(!m)return 0;const n=parseFloat(m[1]),u=m[2].toUpperCase();return u==='K'?Math.round(n*1000):u==='M'?Math.round(n*1e6):Math.round(n);}
+function fmtN(n){if(!n)return'—';if(n>=1e6)return(n/1e6).toFixed(1)+'M';if(n>=1000)return(n/1000).toFixed(1)+'K';return n;}
+function agoStr(ts){const d=Date.now()-ts;if(d<3600000)return Math.round(d/60000)+'m ago';if(d<172800000)return Math.round(d/3600000)+'h ago';return Math.round(d/86400000)+'d ago';}
+
+// Init data
+influencers = RAW_DATA.map((r,i)=>({id:i+1,...r,followersNum:parseF(r.followers),noteLog:[],activity:Date.now()-i*7200000}));
+nextId = influencers.length+1;
+
+// Product dropdown
+function buildDDOptions(){
+  document.getElementById('dd-options').innerHTML = ALL_PRODUCTS.map(p=>`
+    <label class="prod-opt">
+      <input type="checkbox" value="${p}" onchange="updateDDDisplay()"> ${p}
+    </label>`).join('');
+}
+function toggleDD(){
+  const p=document.getElementById('dd-panel');
+  p.classList.toggle('open');
+}
+function filterDDProds(inp){
+  const q=inp.value.toLowerCase();
+  document.querySelectorAll('#dd-options .prod-opt').forEach(el=>{
+    el.style.display=el.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+function updateDDDisplay(){
+  const checks=[...document.querySelectorAll('#dd-options input:checked')].map(c=>c.value);
+  selectedProds=checks;
+  const d=document.getElementById('dd-selected-display');
+  d.innerHTML=checks.length?checks.map(p=>`<span class="prod-badge">${p}</span>`).join(''):'<span class="prod-placeholder">Select products…</span>';
+}
+function setDDProds(prods){
+  selectedProds=prods;
+  document.querySelectorAll('#dd-options input[type=checkbox]').forEach(cb=>{cb.checked=prods.includes(cb.value);});
+  updateDDDisplay();
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.prod-dd'))document.getElementById('dd-panel').classList.remove('open');});
+
+// Tab switching
+function switchTab(t){
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',['dashboard','funnel','all'][i]===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+t).classList.add('active');
+  render();
+}
+
+// Modals
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+function openAddModal(){
+  editId=null; selectedProds=[];
+  ['fn-name','fn-handle','fn-followers','fn-email','fn-profilelink','fn-postlinks','fn-source','fn-style','fn-notes'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('fn-platform').value='Instagram';
+  document.getElementById('fn-type').value='Nano';
+  document.getElementById('fn-country').value='US';
+  document.getElementById('fn-payment').value='So far gifted';
+  setDDProds([]);
+  document.getElementById('modal-add-title').textContent='Add Influencer';
+  document.getElementById('modal-add').classList.add('open');
+}
+function saveInfluencer(){
+  const name=document.getElementById('fn-name').value.trim();
+  const handle=document.getElementById('fn-handle').value.trim();
+  if(!name||!handle){alert('Name and handle are required.');return;}
+  const obj={
+    id:editId||nextId++, name, handle,
+    platform:document.getElementById('fn-platform').value,
+    type:document.getElementById('fn-type').value,
+    country:document.getElementById('fn-country').value,
+    followers:document.getElementById('fn-followers').value,
+    email:document.getElementById('fn-email').value,
+    products:[...selectedProds],
+    profileLink:document.getElementById('fn-profilelink').value,
+    postLinks:document.getElementById('fn-postlinks').value,
+    payment:document.getElementById('fn-payment').value,
+    source:document.getElementById('fn-source').value,
+    contentStyle:document.getElementById('fn-style').value,
+    notes:document.getElementById('fn-notes').value,
+    noteLog:editId?(influencers.find(x=>x.id===editId)?.noteLog||[]):[],
+    activity:Date.now()
+  };
+  obj.followersNum=parseF(obj.followers);
+  if(editId){const i=influencers.findIndex(x=>x.id===editId);if(i>-1)influencers[i]=obj;}
+  else influencers.unshift(obj);
+  closeModal('modal-add');render();
+}
+function openDetail(id){
+  const inf=influencers.find(x=>x.id===id);if(!inf)return;
+  const posts=(inf.postLinks||'').split('\n').map(p=>p.trim()).filter(Boolean);
+  const notes=inf.noteLog||[];
+  document.getElementById('modal-detail-content').innerHTML=`
+    <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
+    <div class="detail-header">
+      <div class="detail-name">${inf.name}</div>
+      <div class="detail-handle">${inf.handle}${inf.country?' · '+inf.country:''}</div>
+      <div class="detail-tags">
+        <span class="tag ${PLAT_TAG[inf.platform]||'tag-ig'}">${inf.platform}</span>
+        <span class="tag ${TYPE_TAG[inf.type]||'tag-photo'}">${inf.type}</span>
+        <span class="tag ${PAY_TAG[inf.payment]||'tag-notsure'}">${inf.payment}</span>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <select class="stage-select" onchange="changePayment(${id},this.value)">
+        ${PAYMENT_STAGES.map(s=>`<option ${s===inf.payment?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <button class="btn btn-sm" onclick="editInfluencer(${id})">Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteInfluencer(${id})">Delete</button>
+    </div>
+    <div class="detail-section">
+      <div class="detail-section-title">Contact & Profile</div>
+      <div class="detail-row"><span class="detail-key">Followers</span><span class="detail-val">${inf.followers||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val">${inf.email||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Profile link</span><span class="detail-val">${inf.profileLink?`<a href="${inf.profileLink}" target="_blank">${inf.handle}</a>`:'—'}</span></div>
+      ${inf.source?`<div class="detail-row"><span class="detail-key">Source</span><span class="detail-val">${inf.source}</span></div>`:''}
+      ${inf.contentStyle?`<div class="detail-row"><span class="detail-key">Content style</span><span class="detail-val">${inf.contentStyle}</span></div>`:''}
+    </div>
+    ${inf.products&&inf.products.length?`
+    <div class="detail-section">
+      <div class="detail-section-title">Products</div>
+      <div>${inf.products.map(p=>`<span class="prod-badge">${p}</span>`).join('')}</div>
+    </div>`:''}
+    ${posts.length?`
+    <div class="detail-section">
+      <div class="detail-section-title">Posts (${posts.length})</div>
+      ${posts.map((p,i)=>`<a href="${p}" target="_blank" class="post-link">↗ Post ${i+1} — ${p.length>60?p.slice(0,60)+'…':p}</a>`).join('')}
+    </div>`:''}
+    ${inf.notes?`
+    <div class="detail-section">
+      <div class="detail-section-title">Notes</div>
+      <div style="font-size:.82rem;color:var(--text2);line-height:1.6">${inf.notes}</div>
+    </div>`:''}
+    <div class="detail-section">
+      <div class="detail-section-title">Activity log</div>
+      <div class="note-input-row">
+        <input class="note-input" id="note-inp" placeholder="Add a note…">
+        <button class="btn btn-sm btn-primary" onclick="addNote(${id})">Add</button>
+      </div>
+      <div id="note-log">${notes.length?notes.map(n=>`<div class="note-item"><span class="note-date">${n.date}</span> — ${n.text}</div>`).join(''):'<div style="font-size:.78rem;color:var(--text3);padding:4px 0">No entries yet.</div>'}</div>
+    </div>
+    <div class="form-actions"><button class="btn" onclick="closeModal('modal-detail')">Close</button></div>
+  `;
+  document.getElementById('modal-detail').classList.add('open');
+}
+function changePayment(id,val){
+  const inf=influencers.find(x=>x.id===id);if(!inf)return;
+  inf.payment=val;inf.activity=Date.now();
+  if(!inf.noteLog)inf.noteLog=[];
+  inf.noteLog.unshift({date:new Date().toLocaleDateString(),text:`Payment status → ${val}`});
+  openDetail(id);render();
+}
+function addNote(id){
+  const inf=influencers.find(x=>x.id===id);if(!inf)return;
+  const txt=document.getElementById('note-inp').value.trim();if(!txt)return;
+  if(!inf.noteLog)inf.noteLog=[];
+  inf.noteLog.unshift({date:new Date().toLocaleDateString(),text:txt});
+  inf.activity=Date.now();openDetail(id);render();
+}
+function editInfluencer(id){
+  const inf=influencers.find(x=>x.id===id);if(!inf)return;
+  editId=id;
+  document.getElementById('fn-name').value=inf.name||'';
+  document.getElementById('fn-handle').value=inf.handle||'';
+  document.getElementById('fn-platform').value=inf.platform||'Instagram';
+  document.getElementById('fn-type').value=inf.type||'Nano';
+  document.getElementById('fn-country').value=inf.country||'US';
+  document.getElementById('fn-followers').value=inf.followers||'';
+  document.getElementById('fn-email').value=inf.email||'';
+  document.getElementById('fn-profilelink').value=inf.profileLink||'';
+  document.getElementById('fn-postlinks').value=inf.postLinks||'';
+  document.getElementById('fn-payment').value=inf.payment||'So far gifted';
+  document.getElementById('fn-source').value=inf.source||'';
+  document.getElementById('fn-style').value=inf.contentStyle||'';
+  document.getElementById('fn-notes').value=inf.notes||'';
+  setDDProds(inf.products||[]);
+  document.getElementById('modal-add-title').textContent='Edit Influencer';
+  closeModal('modal-detail');
+  document.getElementById('modal-add').classList.add('open');
+}
+function deleteInfluencer(id){
+  if(!confirm('Delete this influencer?'))return;
+  influencers=influencers.filter(x=>x.id!==id);
+  closeModal('modal-detail');render();
+}
+
+// Charts helpers
+function makeBars(items,maxN){
+  return items.filter(x=>x.c>0).map(x=>`
+    <div class="bar-row">
+      <div class="bar-label">${x.l}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.c/maxN*100)}%;background:${BAR_COLORS[x.l]||'#9B9890'}"></div></div>
+      <div class="bar-count">${x.c}</div>
+    </div>`).join('');
+}
+function countBy(arr,key){
+  const m={};arr.forEach(x=>{const v=x[key]||'?';m[v]=(m[v]||0)+1;});
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([l,c])=>({l,c}));
+}
+
+// Render dashboard
+function renderDashboard(){
+  const total=influencers.length;
+  const gifted=influencers.filter(x=>x.payment==='So far gifted').length;
+  const paid=influencers.filter(x=>x.payment==='Paid').length;
+  const totalF=influencers.reduce((a,x)=>a+(x.followersNum||0),0);
+  document.getElementById('metrics').innerHTML=`
+    <div class="metric-card"><div class="metric-label">Total Influencers</div><div class="metric-value">${total}</div></div>
+    <div class="metric-card"><div class="metric-label">So Far Gifted</div><div class="metric-value">${gifted}</div><div class="metric-sub">${Math.round(gifted/total*100)}% of total</div></div>
+    <div class="metric-card"><div class="metric-label">Paid</div><div class="metric-value">${paid}</div><div class="metric-sub">${influencers.filter(x=>x.payment==='Not sure').length} still not sure</div></div>
+    <div class="metric-card"><div class="metric-label">Combined Reach</div><div class="metric-value">${fmtN(totalF)}</div><div class="metric-sub">Total followers</div></div>
+  `;
+  const payArr=countBy(influencers,'payment'),payMax=Math.max(...payArr.map(x=>x.c),1);
+  document.getElementById('chart-payment').innerHTML=makeBars(payArr,payMax);
+  const typArr=countBy(influencers,'type'),typMax=Math.max(...typArr.map(x=>x.c),1);
+  document.getElementById('chart-type').innerHTML=makeBars(typArr,typMax);
+  const cntArr=countBy(influencers,'country'),cntMax=Math.max(...cntArr.map(x=>x.c),1);
+  document.getElementById('chart-country').innerHTML=makeBars(cntArr,cntMax);
+  const recent=[...influencers].sort((a,b)=>b.activity-a.activity).slice(0,6);
+  document.getElementById('chart-recent').innerHTML=recent.map(inf=>`
+    <div class="recent-item" onclick="openDetail(${inf.id})">
+      <div><span class="recent-name">${inf.name}</span><span class="recent-handle">${inf.handle}</span></div>
+      <div class="recent-right"><span class="tag ${PAY_TAG[inf.payment]||'tag-notsure'}">${inf.payment}</span><span class="recent-ago">${agoStr(inf.activity)}</span></div>
+    </div>`).join('');
+  const prodCount={};
+  influencers.forEach(x=>(x.products||[]).forEach(p=>{prodCount[p]=(prodCount[p]||0)+1;}));
+  const prodArr=Object.entries(prodCount).sort((a,b)=>b[1]-a[1]).map(([l,c])=>({l,c}));
+  const prodMax=Math.max(...prodArr.map(x=>x.c),1);
+  document.getElementById('chart-products').innerHTML=prodArr.map(x=>`
+    <div class="bar-row">
+      <div class="bar-label">${x.l}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.c/prodMax*100)}%;background:#4A3580"></div></div>
+      <div class="bar-count">${x.c}</div>
+    </div>`).join('');
+}
+
+// Render funnel
+function renderFunnel(){
+  document.getElementById('funnel-board').innerHTML=PAYMENT_STAGES.map(stage=>{
+    const cards=influencers.filter(x=>x.payment===stage);
+    const s=FUNNEL_STYLE[stage];
+    return`<div class="funnel-col">
+      <div class="funnel-header" style="background:${s.bg}">
+        <span class="funnel-stage-name" style="color:${s.color}">${stage}</span>
+        <span class="funnel-count" style="color:${s.color}">${cards.length}</span>
+      </div>
+      <div class="funnel-cards">
+        ${cards.map(inf=>`
+          <div class="inf-card" onclick="openDetail(${inf.id})">
+            <div class="card-name">${inf.name}</div>
+            <div class="card-handle">${inf.handle}</div>
+            <div class="card-tags">
+              <span class="tag ${TYPE_TAG[inf.type]||'tag-photo'}">${inf.type}</span>
+              <span class="tag tag-country">${inf.country}</span>
+            </div>
+            <div class="card-foot">${inf.followers||'—'}${inf.products&&inf.products[0]?' · '+inf.products[0]:''}</div>
+          </div>`).join('')}
+        <button class="add-card-btn" onclick="openAddModal()">+ Add influencer</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Render all table
+function renderAll(){
+  const pay=document.getElementById('f-pay').value;
+  const typ=document.getElementById('f-type').value;
+  const cty=document.getElementById('f-country').value;
+  const prd=document.getElementById('f-prod').value;
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const fil=influencers.filter(x=>
+    (!pay||x.payment===pay)&&(!typ||x.type===typ)&&(!cty||x.country===cty)&&
+    (!prd||(x.products||[]).includes(prd))&&
+    (!q||(x.name||'').toLowerCase().includes(q)||(x.handle||'').toLowerCase().includes(q))
+  );
+  document.getElementById('filter-count').textContent=`${fil.length} of ${influencers.length}`;
+  document.getElementById('all-tbody').innerHTML=fil.length?fil.map(inf=>`
+    <tr>
+      <td class="clickable" onclick="openDetail(${inf.id})">${inf.name}</td>
+      <td class="mono">${inf.handle}</td>
+      <td><span class="tag ${TYPE_TAG[inf.type]||'tag-photo'}">${inf.type}</span></td>
+      <td>${inf.country||'—'}</td>
+      <td class="mono">${inf.followers||'—'}</td>
+      <td>${(inf.products||[]).map(p=>`<span class="prod-badge">${p}</span>`).join('')||'—'}</td>
+      <td><span class="tag ${PAY_TAG[inf.payment]||'tag-notsure'}">${inf.payment}</span></td>
+      <td class="mono" style="font-size:.72rem">${inf.email||'—'}</td>
+    </tr>`).join(''):`<tr><td colspan="8" class="no-data">No influencers match these filters.</td></tr>`;
+}
+
+function render(){renderDashboard();renderFunnel();renderAll();}
+buildDDOptions();
+render();
+</script>
+</body>
+</html>
